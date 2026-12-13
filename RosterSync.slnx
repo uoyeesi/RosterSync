@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/RosterSync.Core/RosterSync.Core.csproj" />
+    <Project Path="src/RosterSync.Web/RosterSync.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RosterSync.Core.Tests/RosterSync.Core.Tests.csproj" />

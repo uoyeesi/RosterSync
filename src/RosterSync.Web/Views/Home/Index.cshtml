@@ -1,0 +1,65 @@
+﻿@model RosterSync.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="h3">What the sync would change</h1>
+<p class="text-muted">This is a dry run. Nothing has been changed.</p>
+
+@if (Model.Plan.Count == 0)
+{
+    <p>The target is in step with the source. There is nothing to do.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Action</th><th>Employee number</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var change in Model.Plan)
+            {
+                <tr>
+                    <td>@change.Kind</td>
+                    <td>@change.EmployeeNumber</td>
+                    <td>@change.Reason</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="row mt-5">
+    <div class="col-md-6">
+        <h2 class="h5">Source: people</h2>
+        <table class="table table-sm">
+            <thead><tr><th>Number</th><th>Name</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var person in Model.Source)
+                {
+                    <tr>
+                        <td>@person.EmployeeNumber</td>
+                        <td>@person.FullName</td>
+                        <td>@(person.IsActive ? "Active" : "Inactive")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Target: accounts</h2>
+        <table class="table table-sm">
+            <thead><tr><th>Number</th><th>Name</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var account in Model.Target)
+                {
+                    <tr>
+                        <td>@(account.EmployeeNumber ?? "none")</td>
+                        <td>@account.DisplayName</td>
+                        <td>@(account.IsEnabled ? "Enabled" : "Disabled")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
