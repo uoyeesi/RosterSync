@@ -1,10 +1,14 @@
-﻿@model RosterSync.Web.Models.DashboardViewModel
+﻿@using RosterSync.Core
+@model RosterSync.Web.Models.DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Planned changes";
+    var counts = Model.Plan
+        .GroupBy(change => change.Kind)
+        .ToDictionary(g => g.Key, g => g.Count());
 }
 
-<h1 class="h3">What the sync would change</h1>
-<p class="text-muted">This is a dry run. Nothing has been changed.</p>
+<h1>What the sync would change</h1>
+<p class="lead">This is a dry run. Nothing has been changed.</p>
 
 @if (Model.Plan.Count == 0)
 {
@@ -12,54 +16,28 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr><th>Action</th><th>Employee number</th><th>Why</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var change in Model.Plan)
-            {
-                <tr>
-                    <td>@change.Kind</td>
-                    <td>@change.EmployeeNumber</td>
-                    <td>@change.Reason</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+    <ul class="summary">
+        @foreach (var kind in Enum.GetValues<SyncActionKind>())
+        {
+            <li><span class="kind kind-@(kind.ToString().ToLowerInvariant())">@kind</span><span class="count">@counts.GetValueOrDefault(kind)</span></li>
+        }
+    </ul>
 
-<div class="row mt-5">
-    <div class="col-md-6">
-        <h2 class="h5">Source: people</h2>
-        <table class="table table-sm">
-            <thead><tr><th>Number</th><th>Name</th><th>Status</th></tr></thead>
+    <div class="panel">
+        <table class="data">
+            <thead>
+                <tr><th>Change</th><th>Employee number</th><th>Why</th></tr>
+            </thead>
             <tbody>
-                @foreach (var person in Model.Source)
+                @foreach (var change in Model.Plan)
                 {
                     <tr>
-                        <td>@person.EmployeeNumber</td>
-                        <td>@person.FullName</td>
-                        <td>@(person.IsActive ? "Active" : "Inactive")</td>
+                        <td><span class="kind kind-@(change.Kind.ToString().ToLowerInvariant())">@change.Kind</span></td>
+                        <td>@change.EmployeeNumber</td>
+                        <td>@change.Reason</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="col-md-6">
-        <h2 class="h5">Target: accounts</h2>
-        <table class="table table-sm">
-            <thead><tr><th>Number</th><th>Name</th><th>Status</th></tr></thead>
-            <tbody>
-                @foreach (var account in Model.Target)
-                {
-                    <tr>
-                        <td>@(account.EmployeeNumber ?? "none")</td>
-                        <td>@account.DisplayName</td>
-                        <td>@(account.IsEnabled ? "Enabled" : "Disabled")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
+}

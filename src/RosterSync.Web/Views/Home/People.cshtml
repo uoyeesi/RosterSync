@@ -1,0 +1,26 @@
+﻿@model IReadOnlyList<RosterSync.Core.Person>
+@{
+    ViewData["Title"] = "Source";
+}
+
+<h1>Source: people</h1>
+<p class="lead">The list the sync reads from. The sync never changes it.</p>
+
+<div class="panel">
+    <table class="data wide">
+        <thead>
+            <tr><th>Employee number</th><th>Name</th><th>Email</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var person in Model)
+            {
+                <tr class="@(person.IsActive ? null : "off")">
+                    <td>@person.EmployeeNumber</td>
+                    <td>@person.FullName</td>
+                    <td>@person.Email</td>
+                    <td>@(person.IsActive ? "Active" : "Inactive")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

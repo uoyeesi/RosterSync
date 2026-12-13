@@ -15,7 +15,7 @@ public class HomeController : Controller
         _directory = directory;
     }
 
-    // The dashboard: what the sync would change right now. Looking changes nothing.
+    // Planned changes: what the sync would change right now. Looking changes nothing.
     public IActionResult Index()
     {
         var model = new DashboardViewModel
@@ -27,7 +27,19 @@ public class HomeController : Controller
         return View(model);
     }
 
-    public IActionResult Privacy()
+    // The source: the people the sync reads.
+    public IActionResult People()
+    {
+        return View(_directory.Source);
+    }
+
+    // The target: the accounts the sync keeps in step.
+    public IActionResult Accounts()
+    {
+        return View(_directory.Target);
+    }
+
+    public IActionResult Rules()
     {
         return View();
     }

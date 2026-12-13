@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Rules";
+}
+
+<h1>Rules</h1>
+<p class="lead">What the sync does, and what it refuses to do.</p>
+
+<div class="panel">
+    <ul class="rules">
+        <li><strong>An active person with no account gets one.</strong><span>People the source marks inactive are never given a new account.</span></li>
+        <li><strong>A changed name or email is copied to the account.</strong><span>The source is treated as correct.</span></li>
+        <li><strong>An account is turned off only when the source says the person is inactive.</strong><span>A person who is missing from the source is left alone, because the source may have sent an incomplete list.</span></li>
+        <li><strong>A disabled account is turned back on when its person is active again.</strong><span>This covers people who return.</span></li>
+        <li><strong>Accounts with no employee number are never touched.</strong><span>They do not belong to an employee, so they are not the sync's to manage.</span></li>
+        <li><strong>Planning changes nothing.</strong><span>The plan can be read in full before anything is applied.</span></li>
+    </ul>
+</div>

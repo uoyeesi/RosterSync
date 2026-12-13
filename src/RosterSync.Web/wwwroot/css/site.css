@@ -1,38 +1,347 @@
+/* RosterSync: app styles.
+   Colour means one thing here: the kind of change (create, update,
+   deactivate, reactivate). Everything else is ground, plate and ink. */
+
+:root {
+    color-scheme: light;
+    --ground: #e7ecef; /* page */
+    --plate: #ffffff; /* sidebar, panels, stop markers */
+    --ink: #0e1216; /* text, the route line, marker rings */
+    --muted: #4a5560; /* secondary text */
+    --rule: #c3ccd3; /* hairlines */
+
+    --create: #0a7d5a;
+    --update: #0b63a8;
+    --deactivate: #c8401f;
+    --reactivate: #8b3a8f;
+    --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
-  outline-offset: 2px;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Shell: sidebar beside the page ------------------------------------------ */
+
+.shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: 100vh;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.side {
+    flex: 0 0 15rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0.75rem 1rem;
+    overflow-y: auto;
+    background: var(--plate);
+    border-right: 1px solid var(--rule);
+}
+
+.brand {
+    padding: 0 0.75rem 1.5rem;
+    color: var(--ink);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+/* The sidebar is a small route map: the three stops on the line are the
+   path the data takes, from the source to the target. */
+
+.route {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.line {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+    .line::before {
+        content: "";
+        position: absolute;
+        left: calc(0.75rem + 6px);
+        top: 1.35rem;
+        bottom: 1.35rem;
+        width: 4px;
+        background: var(--ink);
+    }
+
+.stop {
+    position: relative;
+    display: block;
+    padding: 0.6rem 0.75rem 0.6rem 2.6rem;
+    border-radius: 0.4rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .stop::before {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        margin-top: -8px;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background: var(--plate);
+    }
+
+    .stop:hover {
+        background: var(--ground);
+    }
+
+    .stop[aria-current="page"] {
+        font-weight: 700;
+    }
+
+        .stop[aria-current="page"]::before {
+            background: var(--ink);
+            box-shadow: 0 0 0 3px var(--plate), 0 0 0 5px var(--ink);
+        }
+
+    .brand:focus-visible,
+    .stop:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+    }
+
+.side-note {
+    margin: auto 0 0;
+    padding: 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+/* Page -------------------------------------------------------------------- */
+
+.content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2rem 2.5rem 3rem;
+}
+
+    .content > * {
+        max-width: 60rem;
+    }
+
+h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+
+.lead {
+    max-width: 40rem;
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+}
+
+.note {
+    margin: 1rem 0 0;
+    color: var(--muted);
+}
+
+.panel {
+    overflow-x: auto;
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+}
+
+/* Tables ------------------------------------------------------------------ */
+
+.data {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .data th,
+    .data td {
+        padding: 0.7rem 1rem;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .data th {
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .data td {
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .data tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .data .off td {
+        color: var(--muted);
+    }
+
+/* Kinds of change --------------------------------------------------------- */
+
+.kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+    .kind::before {
+        content: "";
+        flex: none;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background: var(--muted);
+    }
+
+.kind-create::before {
+    background: var(--create);
+}
+
+.kind-update::before {
+    background: var(--update);
+}
+
+.kind-deactivate::before {
+    background: var(--deactivate);
+}
+
+.kind-reactivate::before {
+    background: var(--reactivate);
+}
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+    .summary .count {
+        margin-left: 0.35rem;
+        color: var(--muted);
+    }
+
+/* Rules page -------------------------------------------------------------- */
+
+.rules {
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    list-style: none;
+}
+
+    .rules li {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+        .rules li:last-child {
+            border-bottom: 0;
+        }
+
+    .rules strong {
+        display: block;
+    }
+
+    .rules span {
+        color: var(--muted);
+    }
+
+/* Narrow screens: the sidebar becomes a bar across the top ------------------ */
+
+@media (max-width: 47.99rem) {
+    .shell {
+        display: block;
+    }
+
+    .side {
+        position: static;
+        height: auto;
+        overflow-y: visible;
+        padding: 0.75rem 0.5rem 0.5rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .brand {
+        padding: 0 0.75rem 0.5rem;
+    }
+
+    .route {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0;
+    }
+
+    .line {
+        display: contents;
+    }
+
+        .line::before {
+            display: none;
+        }
+
+    .stop {
+        padding: 0.5rem 0.75rem 0.5rem 2.2rem;
+        white-space: nowrap;
+    }
+
+        .stop::before {
+            left: 0.6rem;
+        }
+
+    .side-note {
+        display: none;
+    }
+
+    .content {
+        padding: 1.25rem 1rem 2rem;
+    }
+
+    .data th,
+    .data td {
+        padding: 0.6rem;
+    }
+
+    .data th {
+        white-space: normal;
+    }
+
+    /* Four-column tables keep their shape and scroll sideways instead. */
+    .data.wide {
+        min-width: 34rem;
+    }
 }

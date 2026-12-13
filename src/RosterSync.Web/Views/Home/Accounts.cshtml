@@ -1,0 +1,28 @@
+﻿@model IReadOnlyList<RosterSync.Core.Account>
+@{
+    ViewData["Title"] = "Target";
+}
+
+<h1>Target: accounts</h1>
+<p class="lead">The accounts the sync keeps in step with the source.</p>
+
+<div class="panel">
+    <table class="data wide">
+        <thead>
+            <tr><th>Employee number</th><th>Name</th><th>Email</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var account in Model)
+            {
+                <tr class="@(account.IsEnabled ? null : "off")">
+                    <td>@(account.EmployeeNumber ?? "None")</td>
+                    <td>@account.DisplayName</td>
+                    <td>@account.Email</td>
+                    <td>@(account.IsEnabled ? "Enabled" : "Disabled")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="note">Accounts with no employee number do not belong to an employee. The sync never touches them.</p>
