@@ -51,19 +51,25 @@ public class RosterStore
             .ToListAsync();
     }
 
+    /// <summary>The latest runs, newest first.</summary>
     public async Task<List<SyncRun>> GetRunsAsync()
     {
+        const int howMany = 20;
+
+        var total = await _db.Runs.CountAsync();
         var rows = await _db.Runs
             .AsNoTracking()
             .Include(r => r.Changes)
-            .OrderBy(r => r.Id)
+            .OrderByDescending(r => r.Id)
+            .Take(howMany)
             .ToListAsync();
 
         // Runs are numbered by their place in the history, starting at 1.
         return rows
             .Select((r, index) => new SyncRun(
-                index + 1,
+                total - index,
                 new DateTimeOffset(DateTime.SpecifyKind(r.RanAtUtc, DateTimeKind.Utc)).ToLocalTime(),
+                r.TriggeredBy,
                 r.Changes
                     .OrderBy(c => c.Id)
                     .Select(c => new SyncAction(c.Kind, c.EmployeeNumber, c.Reason))
@@ -72,7 +78,7 @@ public class RosterStore
     }
 
     /// <summary>Works out the plan, carries it out and records the run, all in one save.</summary>
-    public async Task<SyncRun> RunSyncAsync()
+    public async Task<SyncRun> RunSyncAsync(RunTrigger trigger)
     {
         await OneAtATime.WaitAsync();
         try
@@ -120,6 +126,7 @@ public class RosterStore
             _db.Runs.Add(new RunRow
             {
                 RanAtUtc = DateTime.UtcNow,
+                TriggeredBy = trigger,
                 Changes = plan
                     .Select(a => new RunChangeRow { Kind = a.Kind, EmployeeNumber = a.EmployeeNumber, Reason = a.Reason })
                     .ToList(),
@@ -129,7 +136,7 @@ public class RosterStore
             await _db.SaveChangesAsync();
 
             var number = await _db.Runs.CountAsync();
-            return new SyncRun(number, DateTimeOffset.Now, plan);
+            return new SyncRun(number, DateTimeOffset.Now, trigger, plan);
         }
         finally
         {

@@ -17,7 +17,7 @@ else
     foreach (var run in Model.OrderByDescending(r => r.Number))
     {
         <section class="panel run">
-            <h2>Run @run.Number <span class="when">@run.RanAt.ToString("MMM d, h:mm:ss tt")</span></h2>
+            <h2>Run @run.Number <span class="when">@run.RanAt.ToString("MMM d, h:mm:ss tt"), @(run.Trigger == RosterSync.Web.Models.RunTrigger.Scheduled ? "by the schedule" : "from the Apply button")</span></h2>
             @if (run.Changes.Count == 0)
             {
                 <p class="nothing">Nothing to do. The target was already in step.</p>

@@ -1,4 +1,5 @@
 ﻿using RosterSync.Core;
+using RosterSync.Web.Models;
 
 namespace RosterSync.Web.Data;
 
@@ -27,6 +28,7 @@ public class RunRow
 {
     public int Id { get; set; }
     public DateTime RanAtUtc { get; set; }
+    public RunTrigger TriggeredBy { get; set; }
     public List<RunChangeRow> Changes { get; set; } = [];
 }
 

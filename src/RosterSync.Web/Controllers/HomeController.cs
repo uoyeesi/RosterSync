@@ -35,7 +35,7 @@ public class HomeController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Apply()
     {
-        var run = await _store.RunSyncAsync();
+        var run = await _store.RunSyncAsync(RunTrigger.Manual);
         TempData["Notice"] = run.Changes.Count == 1
             ? "1 change applied."
             : $"{run.Changes.Count} changes applied.";

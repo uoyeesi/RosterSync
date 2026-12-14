@@ -21,5 +21,6 @@ public class RosterDbContext : DbContext
 
         // Store the kind of change as a word, so the table can be read by eye.
         modelBuilder.Entity<RunChangeRow>().Property(c => c.Kind).HasConversion<string>();
+        modelBuilder.Entity<RunRow>().Property(r => r.TriggeredBy).HasConversion<string>();
     }
 }
