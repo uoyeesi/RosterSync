@@ -24,11 +24,18 @@
                     <a class="stop" asp-controller="Home" asp-action="Index" aria-current="@Current("Index")">Planned changes</a>
                     <a class="stop" asp-controller="Home" asp-action="Accounts" aria-current="@Current("Accounts")">Target</a>
                 </div>
-                <a class="stop" asp-controller="Home" asp-action="Rules" aria-current="@Current("Rules")">Rules</a>
+                <div class="more">
+                    <a class="stop" asp-controller="Home" asp-action="Runs" aria-current="@Current("Runs")">Run history</a>
+                    <a class="stop" asp-controller="Home" asp-action="Rules" aria-current="@Current("Rules")">Rules</a>
+                </div>
             </nav>
             <p class="side-note">Demo data. Every name is invented.</p>
         </header>
         <main class="content">
+            @if (TempData["Notice"] is string notice)
+            {
+                <p class="notice" role="status">@notice</p>
+            }
             @RenderBody()
         </main>
     </div>

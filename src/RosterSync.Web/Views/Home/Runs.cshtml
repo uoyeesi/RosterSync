@@ -1,0 +1,45 @@
+﻿@model IReadOnlyList<RosterSync.Web.Models.SyncRun>
+@{
+    ViewData["Title"] = "Run history";
+}
+
+<h1>Run history</h1>
+<p class="lead">Each time the plan was applied, and what it changed.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="panel empty">
+        <p>No runs yet. Apply the planned changes to record the first one.</p>
+    </div>
+}
+else
+{
+    foreach (var run in Model.OrderByDescending(r => r.Number))
+    {
+        <section class="panel run">
+            <h2>Run @run.Number <span class="when">@run.RanAt.ToString("MMM d, h:mm:ss tt")</span></h2>
+            @if (run.Changes.Count == 0)
+            {
+                <p class="nothing">Nothing to do. The target was already in step.</p>
+            }
+            else
+            {
+                <table class="data">
+                    <thead>
+                        <tr><th>Change</th><th>Employee number</th><th>Why</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var change in run.Changes)
+                        {
+                            <tr>
+                                <td><span class="kind kind-@(change.Kind.ToString().ToLowerInvariant())">@change.Kind</span></td>
+                                <td>@change.EmployeeNumber</td>
+                                <td>@change.Reason</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+}

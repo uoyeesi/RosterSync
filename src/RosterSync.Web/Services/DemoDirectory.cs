@@ -1,4 +1,5 @@
 ﻿using RosterSync.Core;
+using RosterSync.Web.Models;
 
 namespace RosterSync.Web.Services;
 
@@ -8,7 +9,11 @@ namespace RosterSync.Web.Services;
 /// </summary>
 public class DemoDirectory
 {
-    public List<Person> Source { get; } =
+    private readonly object _gate = new();
+    private readonly List<SyncRun> _runs = [];
+    private List<Account> _target = StartingTarget();
+
+    public IReadOnlyList<Person> Source { get; } =
     [
         new("1001", "Ada Birch", "ada.birch@example.com", IsActive: true),
         new("1002", "Ben Maple", "ben.maple@example.com", IsActive: true),
@@ -18,7 +23,53 @@ public class DemoDirectory
         new("1006", "Fay Linden", "fay.linden@example.com", IsActive: false),
     ];
 
-    public List<Account> Target { get; } =
+    public IReadOnlyList<Account> Target
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _target;
+            }
+        }
+    }
+
+    public IReadOnlyList<SyncRun> Runs
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _runs.ToList();
+            }
+        }
+    }
+
+    /// <summary>Plans and applies in one step, and records what was done.</summary>
+    public SyncRun RunSync()
+    {
+        lock (_gate)
+        {
+            var plan = SyncPlanner.Plan(Source, _target);
+            _target = SyncApplier.Apply(plan, Source, _target);
+
+            var run = new SyncRun(_runs.Count + 1, DateTimeOffset.Now, plan);
+            _runs.Add(run);
+            return run;
+        }
+    }
+
+    /// <summary>Puts the target back the way it started and clears the history.</summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            _target = StartingTarget();
+            _runs.Clear();
+        }
+    }
+
+    private static List<Account> StartingTarget() =>
     [
         new("1001", "Ada Birch", "ada.birch@example.com", IsEnabled: true),
         new("1003", "Cara Aspen", "cara.aspen@example.com", IsEnabled: true),

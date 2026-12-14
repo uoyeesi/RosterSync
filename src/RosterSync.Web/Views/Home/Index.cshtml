@@ -5,14 +5,20 @@
     var counts = Model.Plan
         .GroupBy(change => change.Kind)
         .ToDictionary(g => g.Key, g => g.Count());
+    var applyLabel = Model.Plan.Count == 1 ? "Apply 1 change" : $"Apply {Model.Plan.Count} changes";
 }
 
 <h1>What the sync would change</h1>
-<p class="lead">This is a dry run. Nothing has been changed.</p>
+<p class="lead">A dry run: nothing changes until you apply it.</p>
 
 @if (Model.Plan.Count == 0)
 {
-    <p>The target is in step with the source. There is nothing to do.</p>
+    <div class="panel empty">
+        <p>The target is in step with the source. There is nothing to do.</p>
+        <form asp-action="Reset" method="post">
+            <button type="submit" class="button quiet">Reset the demo data</button>
+        </form>
+    </div>
 }
 else
 {
@@ -40,4 +46,8 @@ else
             </tbody>
         </table>
     </div>
+
+    <form asp-action="Apply" method="post" class="actions">
+        <button type="submit" class="button">@applyLabel</button>
+    </form>
 }

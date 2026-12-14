@@ -27,6 +27,27 @@ public class HomeController : Controller
         return View(model);
     }
 
+    // Carries the plan out. POST only, because it changes things.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Apply()
+    {
+        var run = _directory.RunSync();
+        TempData["Notice"] = run.Changes.Count == 1
+            ? "1 change applied."
+            : $"{run.Changes.Count} changes applied.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Reset()
+    {
+        _directory.Reset();
+        TempData["Notice"] = "The demo data is back to how it started.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // The source: the people the sync reads.
     public IActionResult People()
     {
@@ -37,6 +58,11 @@ public class HomeController : Controller
     public IActionResult Accounts()
     {
         return View(_directory.Target);
+    }
+
+    public IActionResult Runs()
+    {
+        return View(_directory.Runs);
     }
 
     public IActionResult Rules()
