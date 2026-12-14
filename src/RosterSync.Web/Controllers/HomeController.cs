@@ -1,28 +1,31 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RosterSync.Core;
+using RosterSync.Web.Data;
 using RosterSync.Web.Models;
-using RosterSync.Web.Services;
 
 namespace RosterSync.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly DemoDirectory _directory;
+    private readonly RosterStore _store;
 
-    public HomeController(DemoDirectory directory)
+    public HomeController(RosterStore store)
     {
-        _directory = directory;
+        _store = store;
     }
 
     // Planned changes: what the sync would change right now. Looking changes nothing.
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        var source = await _store.GetSourceAsync();
+        var target = await _store.GetTargetAsync();
+
         var model = new DashboardViewModel
         {
-            Plan = SyncPlanner.Plan(_directory.Source, _directory.Target),
-            Source = _directory.Source,
-            Target = _directory.Target,
+            Plan = SyncPlanner.Plan(source, target),
+            Source = source,
+            Target = target,
         };
         return View(model);
     }
@@ -30,9 +33,9 @@ public class HomeController : Controller
     // Carries the plan out. POST only, because it changes things.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Apply()
+    public async Task<IActionResult> Apply()
     {
-        var run = _directory.RunSync();
+        var run = await _store.RunSyncAsync();
         TempData["Notice"] = run.Changes.Count == 1
             ? "1 change applied."
             : $"{run.Changes.Count} changes applied.";
@@ -41,28 +44,28 @@ public class HomeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Reset()
+    public async Task<IActionResult> Reset()
     {
-        _directory.Reset();
+        await _store.ResetAsync();
         TempData["Notice"] = "The demo data is back to how it started.";
         return RedirectToAction(nameof(Index));
     }
 
     // The source: the people the sync reads.
-    public IActionResult People()
+    public async Task<IActionResult> People()
     {
-        return View(_directory.Source);
+        return View(await _store.GetSourceAsync());
     }
 
     // The target: the accounts the sync keeps in step.
-    public IActionResult Accounts()
+    public async Task<IActionResult> Accounts()
     {
-        return View(_directory.Target);
+        return View(await _store.GetTargetAsync());
     }
 
-    public IActionResult Runs()
+    public async Task<IActionResult> Runs()
     {
-        return View(_directory.Runs);
+        return View(await _store.GetRunsAsync());
     }
 
     public IActionResult Rules()
