@@ -485,3 +485,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The demo database is created when the app starts
+*.db
+*.db-shm
+*.db-wal
