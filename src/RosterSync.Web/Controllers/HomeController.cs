@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RosterSync.Core;
 using RosterSync.Web.Data;
@@ -6,6 +7,8 @@ using RosterSync.Web.Models;
 
 namespace RosterSync.Web.Controllers;
 
+// Every page here needs someone signed in. Program.cs sets that for all
+// controllers at once, so no page can be left open by forgetting an attribute.
 public class HomeController : Controller
 {
     private readonly RosterStore _store;
@@ -35,7 +38,7 @@ public class HomeController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Apply()
     {
-        var run = await _store.RunSyncAsync(RunTrigger.Manual);
+        var run = await _store.RunSyncAsync(RunTrigger.Manual, User.Identity?.Name);
         TempData["Notice"] = run.Changes.Count == 1
             ? "1 change applied."
             : $"{run.Changes.Count} changes applied.";
@@ -73,6 +76,8 @@ public class HomeController : Controller
         return View();
     }
 
+    // Open to everyone, so an error is explained even to someone not signed in.
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

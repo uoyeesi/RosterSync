@@ -2,6 +2,18 @@
 @{
     ViewData["Title"] = "Run history";
 }
+@functions {
+    // What started a run, and who, as the heading puts it.
+    private static string HowStarted(SyncRun run)
+    {
+        if (run.Trigger == RunTrigger.Scheduled)
+        {
+            return "by the schedule";
+        }
+
+        return run.StartedBy is null ? "from the Apply button" : $"from the Apply button, by {run.StartedBy}";
+    }
+}
 
 <h1>Run history</h1>
 <p class="lead">Each time the plan was applied, and what it changed.</p>
@@ -17,7 +29,7 @@ else
     foreach (var run in Model.OrderByDescending(r => r.Number))
     {
         <section class="panel run">
-            <h2>Run @run.Number <span class="when">@run.RanAt.ToString("MMM d, h:mm:ss tt"), @(run.Trigger == RosterSync.Web.Models.RunTrigger.Scheduled ? "by the schedule" : "from the Apply button")</span></h2>
+            <h2>Run @run.Number <span class="when">@run.RanAt.ToString("MMM d, h:mm:ss tt"), @HowStarted(run)</span></h2>
             @if (run.Changes.Count == 0)
             {
                 <p class="nothing">Nothing to do. The target was already in step.</p>

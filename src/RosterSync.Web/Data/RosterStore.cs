@@ -26,6 +26,20 @@ public class RosterStore
     {
         await _db.Database.EnsureCreatedAsync();
 
+        // EnsureCreated does nothing to a database file that already exists, so
+        // a file made before sign-in was added has no table for the sign-ins.
+        // Say so plainly now, instead of failing later on the sign-in page.
+        var signInTables = await _db.Database
+            .SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM sqlite_master WHERE type = 'table' AND name = 'AspNetUsers'")
+            .ToListAsync();
+        if (signInTables.Single() == 0)
+        {
+            throw new InvalidOperationException(
+                $"The database file {_db.Database.GetDbConnection().DataSource} was made by an older version of RosterSync, " +
+                "before sign-in was added. Stop the app, delete that file, and start it again. " +
+                "A new one is made with the demo data. Nothing else is lost: the data in it is all invented.");
+        }
+
         if (!await _db.People.AnyAsync())
         {
             AddStartingData();
@@ -73,12 +87,16 @@ public class RosterStore
                 r.Changes
                     .OrderBy(c => c.Id)
                     .Select(c => new SyncAction(c.Kind, c.EmployeeNumber, c.Reason))
-                    .ToList()))
+                    .ToList(),
+                r.StartedBy))
             .ToList();
     }
 
-    /// <summary>Works out the plan, carries it out and records the run, all in one save.</summary>
-    public async Task<SyncRun> RunSyncAsync(RunTrigger trigger)
+    /// <summary>
+    /// Works out the plan, carries it out and records the run, all in one save.
+    /// startedBy is the name of whoever pressed Apply; a scheduled run has none.
+    /// </summary>
+    public async Task<SyncRun> RunSyncAsync(RunTrigger trigger, string? startedBy = null)
     {
         await OneAtATime.WaitAsync();
         try
@@ -127,6 +145,7 @@ public class RosterStore
             {
                 RanAtUtc = DateTime.UtcNow,
                 TriggeredBy = trigger,
+                StartedBy = startedBy,
                 Changes = plan
                     .Select(a => new RunChangeRow { Kind = a.Kind, EmployeeNumber = a.EmployeeNumber, Reason = a.Reason })
                     .ToList(),
@@ -136,7 +155,7 @@ public class RosterStore
             await _db.SaveChangesAsync();
 
             var number = await _db.Runs.CountAsync();
-            return new SyncRun(number, DateTimeOffset.Now, trigger, plan);
+            return new SyncRun(number, DateTimeOffset.Now, trigger, plan, startedBy);
         }
         finally
         {

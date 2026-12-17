@@ -6,6 +6,10 @@
         return string.Equals(current, action, StringComparison.OrdinalIgnoreCase) ? "page" : null;
     }
 }
+@{
+    // Someone not signed in sees only the sign-in pages, so they get no menu.
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,18 +22,30 @@
     <div class="shell">
         <header class="side">
             <a class="brand" asp-controller="Home" asp-action="Index">RosterSync</a>
-            <nav class="route" aria-label="Main">
-                <div class="line">
-                    <a class="stop" asp-controller="Home" asp-action="People" aria-current="@Current("People")">Source</a>
-                    <a class="stop" asp-controller="Home" asp-action="Index" aria-current="@Current("Index")">Planned changes</a>
-                    <a class="stop" asp-controller="Home" asp-action="Accounts" aria-current="@Current("Accounts")">Target</a>
-                </div>
-                <div class="more">
-                    <a class="stop" asp-controller="Home" asp-action="Runs" aria-current="@Current("Runs")">Run history</a>
-                    <a class="stop" asp-controller="Home" asp-action="Rules" aria-current="@Current("Rules")">Rules</a>
-                </div>
-            </nav>
-            <p class="side-note">Demo data. Every name is invented.</p>
+            @if (signedIn)
+            {
+                <nav class="route" aria-label="Main">
+                    <div class="line">
+                        <a class="stop" asp-controller="Home" asp-action="People" aria-current="@Current("People")">Source</a>
+                        <a class="stop" asp-controller="Home" asp-action="Index" aria-current="@Current("Index")">Planned changes</a>
+                        <a class="stop" asp-controller="Home" asp-action="Accounts" aria-current="@Current("Accounts")">Target</a>
+                    </div>
+                    <div class="more">
+                        <a class="stop" asp-controller="Home" asp-action="Runs" aria-current="@Current("Runs")">Run history</a>
+                        <a class="stop" asp-controller="Home" asp-action="Rules" aria-current="@Current("Rules")">Rules</a>
+                    </div>
+                </nav>
+            }
+            <div class="side-foot">
+                @if (signedIn)
+                {
+                    <form class="who" asp-controller="Account" asp-action="Logout" method="post">
+                        <span>Signed in as <strong>@(User.Identity?.Name)</strong></span>
+                        <button type="submit" class="link">Sign out</button>
+                    </form>
+                }
+                <p class="side-note">Demo data. Every name is invented.</p>
+            </div>
         </header>
         <main class="content">
             @if (TempData["Notice"] is string notice)

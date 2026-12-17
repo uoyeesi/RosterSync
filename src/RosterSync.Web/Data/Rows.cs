@@ -29,6 +29,9 @@ public class RunRow
     public int Id { get; set; }
     public DateTime RanAtUtc { get; set; }
     public RunTrigger TriggeredBy { get; set; }
+
+    /// <summary>The name of whoever pressed Apply. Empty for a scheduled run.</summary>
+    public string? StartedBy { get; set; }
     public List<RunChangeRow> Changes { get; set; } = [];
 }
 
